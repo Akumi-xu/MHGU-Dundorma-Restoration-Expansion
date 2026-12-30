@@ -1,0 +1,473 @@
+[
+  {
+    "id": "BUG-0001",
+    "domain": "D03",
+    "category": "Confirmed Defect",
+    "title": "v9.3看板娘(npc002)背身站立且双手缺失",
+    "symptom": "对话时看板娘背对玩家且双手模型消失。",
+    "repro": "在v9.3.0进入东多尔玛前往西侧任务柜台与npc002对话。",
+    "expected": "正面朝外坐在红凳上，双手完整且仅持1本书。",
+    "actual": "v9.3误隐藏grp=4导致双手缺失，yaw=165°导致背身。",
+    "severity": "P0",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "hide_mod_groups同时隐藏了grp=4（双手网格），yaw方向相反180°。",
+    "solution": "v9.4已从npcFakeArc重新载入npc046并仅隐藏grp={1,3}，yaw改为345°。",
+    "related_files": [
+      "phase94/build_dundorma_v94_assets.py"
+    ],
+    "linked_tasks": [
+      "TASK-0011"
+    ],
+    "verification_method": "v9.4实机截图复核双手、单本书与朝向。",
+    "status": "REVIEW",
+    "evidence": "v9.3用户截图1/2（media_1798560404984 / media_1798560438991）。"
+  },
+  {
+    "id": "BUG-0002",
+    "domain": "D03",
+    "category": "Confirmed Defect",
+    "title": "v9.3纳古力村少女(npc007)呈白模且位置偏离炉火旁",
+    "symptom": "npc050模型加载为纯白色无贴图且站位不在红框炉火旁。",
+    "repro": "在v9.3.0前往东侧武具工坊。",
+    "expected": "贴图正常且站立于红框炉火旁。",
+    "actual": "纯白模且偏在工坊前方空地。",
+    "severity": "P0",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "dundorma_npc.arc中npc050_00_BM贴图排在npc007 MRL条目之后。",
+    "solution": "v9.4已将npc050_00_BM移至npc007.mrl之前并改坐标至(2575,627,355)。",
+    "related_files": [
+      "phase94/build_dundorma_v94_assets.py"
+    ],
+    "linked_tasks": [
+      "TASK-0015"
+    ],
+    "verification_method": "v9.4实机截图确认贴图与站位。",
+    "status": "REVIEW",
+    "evidence": "v9.3用户截图5（media_1798560607782）；order断言[130]<[131]。"
+  },
+  {
+    "id": "BUG-0003",
+    "domain": "D03",
+    "category": "Confirmed Defect",
+    "title": "v9.3商团加工者(npc005)绿框位置不可见",
+    "symptom": "武具工坊绿框坐席上没有男龙人加工担当(npc049)。",
+    "repro": "在v9.3.0前往东侧武具工坊。",
+    "expected": "男龙人加工担当坐在绿框铁砧台位置。",
+    "actual": "绿框处无人；此前v9.2错装npc050少女模型。",
+    "severity": "P0",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "npc049_00_BM贴图排在MRL之后，且站位/动作未切为铁砧坐姿。",
+    "solution": "v9.4已修ARC贴图序([416]<[417])、切cct_1[51]坐姿并移至(2460,650,210)。",
+    "related_files": [
+      "phase94/build_dundorma_v94_assets.py"
+    ],
+    "linked_tasks": [
+      "TASK-0014"
+    ],
+    "verification_method": "v9.4实机截图确认人物出现与贴图正常。",
+    "status": "REVIEW",
+    "evidence": "v9.3用户截图5（media_1798560607782）。"
+  },
+  {
+    "id": "BUG-0004",
+    "domain": "D03",
+    "category": "Confirmed Defect",
+    "title": "道具商(npc003)仍偏在木桶旁未坐到绿框椅子",
+    "symptom": "道具商出现在红框木桶附近，而非绿框草席坐位。",
+    "repro": "在v9.3.0前往市场供给摊c00。",
+    "expected": "无苹果、坐姿位于绿框席垫上。",
+    "actual": "坐标(1390,680,-560)仍在后方木桶旁。",
+    "severity": "P0",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "坐标偏差，需向前左绿垫区移动。",
+    "solution": "v9.4已调整至(1285,680,-455) yaw=225°，待实机微调。",
+    "related_files": [
+      "phase94/build_dundorma_v94_assets.py"
+    ],
+    "linked_tasks": [
+      "TASK-0012"
+    ],
+    "verification_method": "v9.4实机截图。",
+    "status": "REVIEW",
+    "evidence": "v9.3用户截图4（media_1798560532495）。"
+  },
+  {
+    "id": "BUG-0005",
+    "domain": "D03",
+    "category": "Confirmed Defect",
+    "title": "龙人商人(npc004)未精准居中紫垫",
+    "symptom": "龙人商人坐姿位置相对紫垫略偏。",
+    "repro": "在v9.2/v9.3前往gyousyou03摊位。",
+    "expected": "居中坐在紫垫上且交互有语音。",
+    "actual": "坐位偏移；语音待实机确认。",
+    "severity": "P1",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "旧坐标与gyousyou03 m[17]中心(2583.3,727.1,-688.4)存在偏差。",
+    "solution": "v9.3/v9.4已对齐至(2583,728,-688) yaw=258°。",
+    "related_files": [
+      "phase94/build_dundorma_v94_assets.py"
+    ],
+    "linked_tasks": [
+      "TASK-0013"
+    ],
+    "verification_method": "v9.4实机截图与语音监听。",
+    "status": "REVIEW",
+    "evidence": "v9.2用户截图5（media_1798557997166）。"
+  },
+  {
+    "id": "BUG-0006",
+    "domain": "D03",
+    "category": "Confirmed Defect",
+    "title": "东多尔玛地板下仍可见残留贝鲁纳NPC",
+    "symptom": "吃猫饭镜头拉低时地板下仍出现多余NPC模型。",
+    "repro": "在东多尔玛露天食堂就座吃饭触发低视角。",
+    "expected": "地板下无任何残留贝鲁纳NPC。",
+    "actual": "可见多名原版NPC站在/漂浮在地板下方。",
+    "severity": "P0",
+    "root_cause_status": "PARTIAL",
+    "root_cause": "可能仍有未受1..7裁剪或moveData覆盖的spawn路径（如spActData或运行时固定NPC）。",
+    "solution": "在debug构建抓取地下NPC运行时ID与坐标来源后精准清除。",
+    "related_files": [
+      "phase94/build_dundorma_v94_assets.py",
+      "phase94/src/dundorma_relink.c"
+    ],
+    "linked_tasks": [
+      "TASK-0016"
+    ],
+    "verification_method": "低视角/过场实机截图 + debug日志。",
+    "status": "REOPENED",
+    "evidence": "v9.2截图2（media_1798557650876）及v9.3用户反馈。"
+  },
+  {
+    "id": "BUG-0007",
+    "domain": "D01",
+    "category": "Confirmed Defect",
+    "title": "西侧城门无法出发已接取的任务",
+    "symptom": "接任务后走到西侧城门无出发提示/无法出发。",
+    "repro": "在v9.3.0接取任务并走到西门。",
+    "expected": "出现出发提示并可正常出发进入任务。",
+    "actual": "无出发响应（状态栏FS:1/1/0可能提示v9.3切场未重载BGM/ACN或坐标偏差）。",
+    "severity": "P0",
+    "root_cause_status": "PARTIAL",
+    "root_cause": "v9.3 rec[3]=(-2050,627,-1420)偏离西门门洞，且需核对ACN判定半径与坐标。",
+    "solution": "v9.4已将rec[3]移至西门洞(-2380,627,-580)，待实机复测并必要时抓玩家坐标。",
+    "related_files": [
+      "phase94/build_dundorma_v94_assets.py"
+    ],
+    "linked_tasks": [
+      "TASK-0006"
+    ],
+    "verification_method": "实机接任务走向西门出发测试。",
+    "status": "REVIEW",
+    "evidence": "v9.3用户截图3（media_1798560465316）。"
+  },
+  {
+    "id": "BUG-0008",
+    "domain": "D01",
+    "category": "Confirmed Defect",
+    "title": "西侧城门旁缺少可见3D蓝色猎人道具准备箱",
+    "symptom": "西门旁仅有ACN rec[4]逻辑触发尝试，无可见蓝色箱体模型。",
+    "repro": "进入东多尔玛前往西侧城门旁查看。",
+    "expected": "原版GU蓝色猎人道具箱可见且可交互。",
+    "actual": "无可见3D箱体。",
+    "severity": "P1",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "build_dundorma_v80.py清空了全部贝鲁纳sub-MOD与SDL；候选sub-MOD(a01/a03/a06/a11)尚未唯一确认。",
+    "solution": "白名单逐个恢复候选sub-MOD与对应SDL节点并在游戏内确认。",
+    "related_files": [
+      "phase94/cutscene_bluebox_handoff.md",
+      "tools/build_dundorma_v80.py"
+    ],
+    "linked_tasks": [
+      "TASK-0004"
+    ],
+    "verification_method": "逐候选打包实机截图确认。",
+    "status": "BLOCKED",
+    "evidence": "phase94/cutscene_bluebox_handoff.md 第3节。"
+  },
+  {
+    "id": "BUG-0009",
+    "domain": "D07",
+    "category": "Confirmed Defect",
+    "title": "v9.3跨村进入东多尔玛时BGM完全静音（FS:1/1/0）",
+    "symptom": "状态栏显示FS:1/1/0，进入东多尔玛没有播放bgm_machi。",
+    "repro": "在v9.3.0从非v01村庄前往东多尔玛。",
+    "expected": "立即加载并播放dundorma_bgm.opus（FS末尾>0）。",
+    "actual": "BGM读取次数为0。",
+    "severity": "P0",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "v9.3将VA_VILLAGE_RESET改为仅prev_v==1调用，导致跨村进入时未重载bgm_v01。",
+    "solution": "v9.4已恢复write_prev=0并无条件调用VA_VILLAGE_RESET(svil)。",
+    "related_files": [
+      "phase94/src/dundorma_relink.c"
+    ],
+    "linked_tasks": [
+      "TASK-0028"
+    ],
+    "verification_method": "v9.4实机查看FS计数器与听感验证。",
+    "status": "REVIEW",
+    "evidence": "v9.3截图顶部状态 pill 明确显示 FS:1/1/0。"
+  },
+  {
+    "id": "BUG-0010",
+    "domain": "D07",
+    "category": "Confirmed Defect",
+    "title": "跨村切换BGM未立即硬切（延迟数秒或双曲重叠）",
+    "symptom": "从龙识船切入东多尔玛/其他村庄时原BGM未立即停止。",
+    "repro": "在龙识船打开世界地图传送至东多尔玛。",
+    "expected": "原BGM立即停止，无缝切换至目标城镇BGM。",
+    "actual": "延迟几秒自然淡出或同时双曲播放。",
+    "severity": "P0",
+    "root_cause_status": "UNKNOWN",
+    "root_cause": "尚未在GU exefs/main反汇编锁定零风险sSound::stopBgm(fade=0)入口。",
+    "solution": "反汇编追踪sVillage::exit音频停止调用点后安全接入。",
+    "related_files": [
+      "work/gu/MHGU/exefs/main",
+      "phase94/src/dundorma_relink.c"
+    ],
+    "linked_tasks": [
+      "TASK-0029"
+    ],
+    "verification_method": "龙识船↔东多尔玛↔贝鲁纳村实机听感测试。",
+    "status": "BLOCKED",
+    "evidence": "用户v8.0/v9.2/v9.3多次反馈。"
+  },
+  {
+    "id": "BUG-0011",
+    "domain": "D06",
+    "category": "Confirmed Defect",
+    "title": "吃猫饭过场镜头仍会拉至地板下",
+    "symptom": "v9.2/v9.3吃猫饭演出时视角下沉到地下并暴露地下空间。",
+    "repro": "在餐桌就座点餐后进入吃饭过场。",
+    "expected": "全程镜头在地面以上餐桌区域（或直接跳过演出）。",
+    "actual": "过场阶段视角沉至地面下方。",
+    "severity": "P0",
+    "root_cause_status": "PARTIAL",
+    "root_cause": "v9.1 P0-03仅重定向了就座菜单相机旧锚(+0x5C0/+0x5D0)，未覆盖吃饭过场独立相机。",
+    "solution": "实机抓取过场阶段相机对象与偏移，扩展锚重定向或跳过过场。",
+    "related_files": [
+      "phase91a/src/dundorma_relink.c",
+      "phase94/src/dundorma_relink.c"
+    ],
+    "linked_tasks": [
+      "TASK-0026",
+      "TASK-0025"
+    ],
+    "verification_method": "实机点餐至结算全程录屏/截图。",
+    "status": "REOPENED",
+    "evidence": "v9.2用户截图2（media_1798557650876）。"
+  },
+  {
+    "id": "BUG-0012",
+    "domain": "D03",
+    "category": "Technical Blocker",
+    "title": "uNpc +0x104 = 180.002 语义与写点未知",
+    "symptom": "看板娘npc002恒定存在+0x104=180.002，道具商无此值。",
+    "repro": "静态/运行时快照对比npc002与npc003。",
+    "expected": "明确是否强制覆写看板娘朝向。",
+    "actual": "语义与写入函数未知。",
+    "severity": "P1",
+    "root_cause_status": "UNKNOWN",
+    "root_cause": "尚未完成定向写断点抓取与原版柜台NPC对照。",
+    "solution": "执行TASK-0018定向探针。",
+    "related_files": [
+      "phase91a/PHASE91A_ROOT_CAUSE_REPORT.md"
+    ],
+    "linked_tasks": [
+      "TASK-0018"
+    ],
+    "verification_method": "反汇编+运行时写点日志。",
+    "status": "BLOCKED",
+    "evidence": "phase91a/PHASE91A_ROOT_CAUSE_REPORT.md P0-02。"
+  },
+  {
+    "id": "BUG-0013",
+    "domain": "D03",
+    "category": "Technical Blocker",
+    "title": "4U 127名NPC静态世界坐标不存在且缺少角色名behavior DB",
+    "symptom": "静态解构只能拿到资源归组键(57去重模型)，无世界坐标与完整岗位证据链。",
+    "repro": "phase182扫描124个SDL与全部npc###.arc。",
+    "expected": "可静态导出的全量NPC摆放表。",
+    "actual": "127名NPC全由4U代码/任务动态spawn（0静态NPC）。",
+    "severity": "P2",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "MH4U引擎设计机制如此（B2）。",
+    "solution": "核心5区域NPC采用逐一实机核对；后续如需扩展再抓取4U运行时uNpc。",
+    "related_files": [
+      "phase182/PHASE182_FINAL_REPORT.md"
+    ],
+    "linked_tasks": [
+      "TASK-0019"
+    ],
+    "verification_method": "证据表审查。",
+    "status": "BLOCKED",
+    "evidence": "phase182/PHASE182_FINAL_REPORT.md 第1.3节。"
+  },
+  {
+    "id": "BUG-0014",
+    "domain": "D02",
+    "category": "Technical Blocker",
+    "title": "GU遗留v05场景未激活（缺地图注册入口与npc_v05_fix全FF）",
+    "symptom": "无法直接进入GU原生romfs自带的v05东多尔玛资源。",
+    "repro": "phase182扫描arc/village/v05与arc/npc/v05。",
+    "expected": "原生独立村庄槽位v05可传送进入。",
+    "actual": "无locate注册表且npc_v05_fix槽位全FF（B1/B2）。",
+    "severity": "P2",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "GU 1.4.0运行时移除了v05村庄激活逻辑。",
+    "solution": "近期保持v01载体方案；后续按TASK-0005专项攻关独立场景注册。",
+    "related_files": [
+      "phase182/PHASE182_FINAL_REPORT.md"
+    ],
+    "linked_tasks": [
+      "TASK-0005"
+    ],
+    "verification_method": "静态ROMFS/代码审查。",
+    "status": "DEFERRED",
+    "evidence": "phase182/PHASE182_FINAL_REPORT.md 第1.1-1.2节。"
+  },
+  {
+    "id": "BUG-0015",
+    "domain": "D05",
+    "category": "Design Gap",
+    "title": "吃猫饭仍播放GU动作与GU菜品模型（非4U原版）",
+    "symptom": "进食演出为GU双串烧肉而非4U东多尔玛猫饭动作与菜品。",
+    "repro": "在露天食堂点餐吃饭。",
+    "expected": "4U猎人吃饭动作 + 4U原生猫饭模型。",
+    "actual": "GU默认厨房演出。",
+    "severity": "P1",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "尚未从MH4U.cci提取转换v05a00_demo*.arc内置LMT/脚本，也未逆向GU厨房过场控制器。",
+    "solution": "依次完成TASK-0009（提取转换）与TASK-0024（过场接入）。",
+    "related_files": [
+      "phase94/cutscene_bluebox_handoff.md"
+    ],
+    "linked_tasks": [
+      "TASK-0009",
+      "TASK-0024"
+    ],
+    "verification_method": "实机吃饭过场录屏/截图。",
+    "status": "BLOCKED",
+    "evidence": "v9.2用户截图3（media_1798557822922）与phase94 handoff。"
+  },
+  {
+    "id": "BUG-0016",
+    "domain": "D05",
+    "category": "Unverified Feature",
+    "title": "四大设施（道具屋/武具屋/加工屋/猫饭）及npc007菜单待v9.4端到端实机验证",
+    "symptom": "尚无v9.4各NPC打开/购买/锻造/关闭/存档全流程记录。",
+    "repro": "在v9.4逐个与npc003/004/005/006/007交互。",
+    "expected": "功能正常且npc007仅作纯文本交互。",
+    "actual": "NEEDS_VALIDATION（npc007载体原为随从武具商，可能弹出多余菜单）。",
+    "severity": "P1",
+    "root_cause_status": "UNKNOWN",
+    "root_cause": "缺乏v9.4实机交互回归日志。",
+    "solution": "执行TASK-0023并在必要时拦截npc007多余菜单调用。",
+    "related_files": [
+      "phase92/SHOP_DISPATCH_EVIDENCE.md",
+      "phase94/src/dundorma_relink.c"
+    ],
+    "linked_tasks": [
+      "TASK-0023",
+      "TASK-0020"
+    ],
+    "verification_method": "实机交互录屏+日志。",
+    "status": "READY",
+    "evidence": "尚未执行（NEEDS_VALIDATION）。"
+  },
+  {
+    "id": "BUG-0017",
+    "domain": "D12",
+    "category": "Unverified Feature",
+    "title": "v9.4 Android真机加载与全流程未实机验证",
+    "symptom": "libdundorma_relink.so仅通过ELF64静态校验与导出符号检查。",
+    "repro": "在Android Relink 0.30.0设备上加载v9.4.0包。",
+    "expected": "正常加载、进入东多尔玛、触屏双向切图与无崩溃。",
+    "actual": "BLOCKED(Runtime)（无连接的Android真机测试环境）。",
+    "severity": "P1",
+    "root_cause_status": "UNKNOWN",
+    "root_cause": "缺少本机Android运行环境。",
+    "solution": "由用户真机部署v9.4.0包回传截图/日志。",
+    "related_files": [
+      "phase94/build_v940_release.py"
+    ],
+    "linked_tasks": [
+      "TASK-0037"
+    ],
+    "verification_method": "Android真机日志+截图。",
+    "status": "READY",
+    "evidence": "v9.4.0 build_v940_release.py readelf校验通过，待真机。"
+  },
+  {
+    "id": "BUG-0018",
+    "domain": "D04",
+    "category": "Suspected Defect",
+    "title": "npc007(纳古力村少女)对话后可能误弹出原随从武具商菜单",
+    "symptom": "因借用v01 npc007载体，引擎原生逻辑可能在文本后打开随从武具界面。",
+    "repro": "在v9.4中与npc007对话结束。",
+    "expected": "仅作简单师徒文本交互（お師匠さん）。",
+    "actual": "NEEDS_VALIDATION（待实机确认）。",
+    "severity": "P2",
+    "root_cause_status": "UNKNOWN",
+    "root_cause": "hook_npc_talk_around尚未针对东多尔玛内id==7做菜单阻断。",
+    "solution": "实机确认后若误弹菜单，则在hook_npc_talk_around仅保留对话提示。",
+    "related_files": [
+      "phase94/src/dundorma_relink.c"
+    ],
+    "linked_tasks": [
+      "TASK-0020",
+      "TASK-0023"
+    ],
+    "verification_method": "实机与npc007交互测试。",
+    "status": "READY",
+    "evidence": "代码审查推断（SUSPECTED）。"
+  },
+  {
+    "id": "BUG-0019",
+    "domain": "D08",
+    "category": "Current Limitation",
+    "title": "因使用v01载体，东多尔玛内原版世界地图①贝鲁纳村置灰",
+    "symptom": "原版世界地图列表无法直接点击①返回贝鲁纳村。",
+    "repro": "在东多尔玛内打开世界地图。",
+    "expected": "原生独立①贝鲁纳村与⑨东多尔玛并列可选。",
+    "actual": "已由双向浮层卡片（绿色①返回原版贝鲁纳村）规避。",
+    "severity": "P2",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "Relink 0.30.0-preview尚无现成新建独立村落槽位(aVillage08)与存档隔离API。",
+    "solution": "当前保持双向HUD卡片；长期随TASK-0005推进。",
+    "related_files": [
+      "phase94/src/dundorma_relink.c"
+    ],
+    "linked_tasks": [
+      "TASK-0031",
+      "TASK-0005"
+    ],
+    "verification_method": "世界地图双向往返测试。",
+    "status": "DEFERRED",
+    "evidence": "README_v9.0.0.txt & phase94/src/dundorma_relink.c。"
+  },
+  {
+    "id": "BUG-0020",
+    "domain": "D10",
+    "category": "Current Limitation",
+    "title": "原版137个怪物槽位(0..136)全部已占用，不可直接覆写",
+    "symptom": "无法在不破坏原版怪物的前提下复用静态槽位新增G5-G10怪物。",
+    "repro": "phase12/phase13静态审计em_create与137行表。",
+    "expected": "安全的自定义怪物注册机制。",
+    "actual": "需走Relink SpeciesActor::register动态扩容路径。",
+    "severity": "P2",
+    "root_cause_status": "CONFIRMED",
+    "root_cause": "原版表容量固定且存在53处调用者。",
+    "solution": "后续按TASK-0034独立推进SpeciesActor POC。",
+    "related_files": [
+      "phase12/PHASE12_FINAL_REPORT.md",
+      "phase18/PHASE18_SPECIESACTOR_PRECHECK.md"
+    ],
+    "linked_tasks": [
+      "TASK-0034"
+    ],
+    "verification_method": "静态交叉引用审计。",
+    "status": "DEFERRED",
+    "evidence": "phase12/PHASE12_FINAL_REPORT.md。"
+  }
+]
