@@ -148,7 +148,7 @@ TASKS = [
         'description': 'GU v05a00场景图集58/59贴图已支持，仅1张0x20/BC7格式不被DE tex.py支持。',
         'current_issue': '现有场景使用 4U 转换贴图。GU v05 属于随从广场，该 BC7 贴图不构成东多尔玛接入前置条件。',
         'proposed_solution': '后续有明确转换需求时单独补充 BC7 解码。',
-        'priority': 'P3', 'status': 'DEFERRED', 'dependencies': ['TASK-0005'],
+        'priority': 'P3', 'status': 'DEFERRED', 'dependencies': [],
         'affected_files': ['phase182/PHASE182_FINAL_REPORT.md'],
         'owner': 'Unassigned', 'acceptance_criteria': 'GU v05a00全部59/59贴图可解析转换。',
         'verification_level': 'L2', 'evidence': 'phase182/PHASE182_FINAL_REPORT.md s10。',

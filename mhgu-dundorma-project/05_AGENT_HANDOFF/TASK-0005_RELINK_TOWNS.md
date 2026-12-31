@@ -39,7 +39,7 @@ typedef struct {
 static inline int dd_register(DdTowns *t, const RmHostApi *api) {
     static const char json[] =
         "{\"towns\":[{\"key\":\"dundorma\",\"name\":\"Dundorma\","
-        "\"carrier\":1,\"npc\":true}]}";
+        "\"carrier\":1}]}";
     *t = (DdTowns){0};
     RmNativeRegisterContentFn submit = (RmNativeRegisterContentFn)
         rm_native_lookup(api, "rm_native_register_content_v1");
@@ -61,28 +61,33 @@ static inline uint32_t dd_slot(const DdTowns *t, const RmHostApi *api) {
     return 0;
 }
 
-// 1 = in Dundorma, 0 = another location, -1 = no reliable position
-static inline int dd_here(const DdTowns *t, const RmHostApi *api) {
+enum DdDestination { DD_TOWN, DD_BHERNA = 1, DD_RANCH = 5 };
+
+// 1 = at the requested outdoor destination, 0 = elsewhere, -1 = unavailable
+static inline int dd_arrived(const DdTowns *t, const RmHostApi *api, enum DdDestination to) {
     RmTownV1 row = {.size = sizeof row};
     if (!t->query || t->query(api, 0, &row)) return -1;
-    return row.slot && row.area == 0 && !strcmp(row.key, "dundorma-relink/dundorma");
+    if (row.area != 0) return 0;
+    if (to == DD_TOWN)
+        return row.slot != 0 && !strcmp(row.key, "dundorma-relink/dundorma");
+    return (to == DD_BHERNA || to == DD_RANCH) &&
+           row.slot == 0 && row.retail == (uint32_t)to;
 }
 
-enum DdDestination { DD_TOWN, DD_BHERNA = 1, DD_RANCH = 5 };
 static inline int dd_travel(const DdTowns *t, const RmHostApi *api, enum DdDestination to) {
     if (!t->request) return -1;
     if (to == DD_TOWN) {
         uint32_t slot = dd_slot(t, api);
         return slot ? t->request(api, slot, 0) : -1;
     }
-    if ((to != DD_BHERNA && to != DD_RANCH) || dd_here(t, api) != 1) return -1;
+    if ((to != DD_BHERNA && to != DD_RANCH) || dd_arrived(t, api, DD_TOWN) != 1) return -1;
     return t->request(api, 0, (uint32_t)to);
 }
 ```
 
 1. 任一导出缺失或登记失败时关闭村庄功能，提示用户检查宿主和资源包。ABI v17 本身不能保证存在这两个导出。等内容队列处理完，`dd_slot` 非零时才显示入口。枚举放在需要时，不能把槽号写死为 1。
-2. 将原有 HUD 卡片、F9 和触控动作排队，关闭世界地图后在游戏线程消费一次。`DD_TOWN` 前往东多尔玛，`DD_BHERNA` 和 `DD_RANCH` 从东多尔玛返回。请求返回 0 只代表排队成功。失败或取消时尊重原版命令，不要逐帧重试。用 `dd_here(...) == 1` 确认到达。查询返回 -1 时禁止以真值判断。
-3. **七人 NPC 表仍需原作者处理。** `npc:true` 只选择对应资源包，不能自动设置 `base_v01` 数量或 `NpcName_chS`。先用未修改的原版 NPC 表和不含 `npc` 字段的批次验收空载场景。完整接入时，须在 NPC 构建前按已提交目的地配置，在离开、失败和卸载时恢复本模块原值。当前位置查询只覆盖可行走阶段，不足以承担加载前切换。若原有准备时机无法区分目的地，需先补上游生命周期接口，不能提前全局改表。
+2. 将原有 HUD 卡片、F9 和触控动作排队，关闭世界地图后在游戏线程消费一次。`DD_TOWN` 前往东多尔玛，`DD_BHERNA` 和 `DD_RANCH` 从东多尔玛返回。请求返回 0 只代表排队成功。失败或取消时尊重原版命令，不要逐帧重试。加载后在游戏线程用 `dd_arrived(t, api, to) == 1` 确认到达，to 使用本次请求的目标。返回原版时须同时匹配零槽、目标地点和室外区域，避免误认其他村庄或自宅。查询返回 -1 时禁止以真值判断。
+3. **七人 NPC 表仍需原作者处理。** `npc:true` 只选择对应资源包，不能自动设置 `base_v01` 数量或 `NpcName_chS`。示例默认省略 `npc`，先用原版 NPC 表验收空载场景。完成下述切换和恢复逻辑并备齐私有 `npc.arc` 后，才在村庄对象中加入 `"npc":true`。完整接入时，须在 NPC 构建前按已提交目的地配置，在离开、失败和卸载时恢复本模块原值。当前位置查询只覆盖可行走阶段，不足以承担加载前切换。若原有准备时机无法区分目的地，需先补上游生命周期接口，不能提前全局改表。
 4. 相机、BGM、设施与交互同样需要区分地点。仅凭 `retail == 1` 无法判断是否在东多尔玛。任务出发与返回、独立原生场景类及多人同步另行验证。
 
 ## 交给原作者的验收表

@@ -217,9 +217,7 @@
     "proposed_solution": "后续有明确转换需求时单独补充 BC7 解码。",
     "priority": "P3",
     "status": "DEFERRED",
-    "dependencies": [
-      "TASK-0005"
-    ],
+    "dependencies": [],
     "affected_files": [
       "phase182/PHASE182_FINAL_REPORT.md"
     ],
